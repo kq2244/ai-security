@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cisco AI Security · Prospect Qualifier</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060A12;
+    --surface: #0D1321;
+    --surface2: #111927;
+    --border: #1E2D45;
+    --accent: #00D4FF;
+    --accent2: #0066FF;
+    --warn: #FF6B35;
+    --good: #00E5A0;
+    --text: #E8EFF8;
+    --muted: #5A7A9A;
+    --score-low: #FF3B5C;
+    --score-mid: #FF8C00;
+    --score-high: #00E5A0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow orb */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,102,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span {
+    color: var(--accent);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .session-info {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .yt-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: rgba(255, 0, 0, 0.12);
+    border: 1px solid rgba(255, 60, 60, 0.35);
+    color: #FF4444;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .yt-btn:hover {
+    background: rgba(255, 0, 0, 0.22);
+    border-color: rgba(255, 60, 60, 0.6);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(255,0,0,0.15);
+  }
+
+  /* ── LAYOUT ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ── SCORE PANEL ── */
+  .score-panel {
+    position: sticky;
+    top: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    overflow: hidden;
+  }
+
+  .score-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .score-display {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .score-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1;
+    transition: color 0.5s ease;
+  }
+
+  .score-pct {
+    font-size: 28px;
+    font-weight: 400;
+  }
+
+  .score-bar-wrap {
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .score-bar {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1), background 0.5s ease;
+    width: 0%;
+    background: var(--score-low);
+  }
+
+  .verdict {
+    text-align: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    transition: all 0.4s ease;
+  }
+
+  .verdict.low { background: rgba(255,59,92,0.15); color: #FF3B5C; border: 1px solid rgba(255,59,92,0.3); }
+  .verdict.mid { background: rgba(255,140,0,0.15); color: #FF8C00; border: 1px solid rgba(255,140,0,0.3); }
+  .verdict.high { background: rgba(0,229,160,0.15); color: #00E5A0; border: 1px solid rgba(0,229,160,0.3); }
+
+  .score-breakdown {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .breakdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+
+  .breakdown-label {
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .breakdown-score {
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    font-size: 11px;
+  }
+
+  .breakdown-bar-wrap {
+    flex: 1;
+    margin: 0 10px;
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .breakdown-bar {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .action-buttons {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    border: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #000;
+  }
+
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── QUESTIONS PANEL ── */
+  .questions-panel {}
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Category tabs */
+  .category-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .cat-tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cat-tab.active {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .cat-tab .cat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .cat-tab.answered .cat-dot {
+    opacity: 1;
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  .question-card.answered::before { background: var(--accent); }
+  .question-card:hover { border-color: #2A3A55; }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .q-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 3px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .q-text {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .q-weight {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .q-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 6px;
+    border-left: 2px solid var(--border);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .option-btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 12.5px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: left;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    position: relative;
+  }
+
+  .option-btn:hover { border-color: #2A3A55; background: rgba(255,255,255,0.04); }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.07);
+    color: var(--text);
+  }
+
+  .option-btn .opt-score {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .opt-score.s1 { background: rgba(255,59,92,0.15); color: #FF3B5C; }
+  .opt-score.s2 { background: rgba(255,140,0,0.15); color: #FF8C00; }
+  .opt-score.s3 { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .opt-score.s4 { background: rgba(0,229,160,0.15); color: var(--good); }
+
+  .notes-wrap {
+    margin-top: 12px;
+  }
+
+  .notes-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    resize: none;
+    height: 60px;
+    transition: border-color 0.2s;
+  }
+
+  .notes-input::placeholder { color: var(--muted); }
+  .notes-input:focus { outline: none; border-color: rgba(0,212,255,0.4); }
+
+  /* ── PROGRESS ── */
+  .progress-bar-top {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    z-index: 100;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* ── SUMMARY MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6,10,18,0.92);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(8px);
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 640px;
+    width: 90%;
+    position: relative;
+    transform: translateY(20px);
+    transition: transform 0.3s;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .modal-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+
+  .modal-score-big {
+    text-align: center;
+    margin-bottom: 28px;
+    padding: 28px;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .modal-score-big .number {
+    font-family: 'Syne', sans-serif;
+    font-size: 80px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .modal-score-big .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .summary-cats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .summary-cat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .summary-cat-name {
+    width: 160px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .summary-cat-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .summary-cat-bar {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+
+  .summary-cat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    width: 40px;
+    text-align: right;
+  }
+
+  .next-steps {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .next-steps-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--accent);
+  }
+
+  .next-steps ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .next-steps li {
+    font-size: 13px;
+    color: var(--text);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .next-steps li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  /* ── CUSTOMER INFO ── */
+  .customer-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+  }
+
+  .cust-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+
+  .cust-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .cust-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .cust-input:focus { outline: none; border-color: rgba(0,212,255,0.4); }
+  .cust-input::placeholder { color: var(--muted); }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .score-panel { position: relative; top: 0; }
+    .options-grid { grid-template-columns: 1fr; }
+    .customer-bar { flex-wrap: wrap; }
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-card {
+    animation: fadeIn 0.3s ease both;
+  }
+
+  .highlight-pulse {
+    animation: pulse 0.5s ease;
+  }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(0,212,255,0.4); }
+    100% { box-shadow: 0 0 0 12px rgba(0,212,255,0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar-top">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🛡</div>
+      <div>
+        <div class="logo-text">Cisco <span>AI Security</span></div>
+      </div>
+    </div>
+    <div class="header-right">
+      <a href="https://www.cisco.com/site/us/en/products/security/ai-defense/index.html?socialshare=cisco-ai-defense" target="_blank" rel="noopener" class="yt-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        AI Defense Overview
+      </a>
+      <a href="https://www.cisco.com/site/us/en/solutions/artificial-intelligence/secure-ai-factory/index.html" target="_blank" rel="noopener" class="yt-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Cisco Secure AI Factory with Nvidia
+      </a>
+      <a href="https://www.cisco.com/site/us/en/solutions/artificial-intelligence/security/securing-agentic-ai/index.html" target="_blank" rel="noopener" class="yt-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Agentic AI Security
+      </a>
+      <a href="https://www.youtube.com/shorts/dZY8vi8FD-4" target="_blank" rel="noopener" class="yt-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        DefenseClaw
+      </a>
+      <div class="session-info">
+        <div id="sessionDate"></div>
+        <div>Prospect Qualification Tool v2.0</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CUSTOMER INFO BAR -->
+  <div class="customer-bar">
+    <div class="cust-field">
+      <label class="cust-label">Company</label>
+      <input class="cust-input" id="companyName" type="text" placeholder="Acme Corp">
+    </div>
+    <div class="cust-field">
+      <label class="cust-label">Contact Name</label>
+      <input class="cust-input" id="contactName" type="text" placeholder="Jane Smith">
+    </div>
+    <div class="cust-field">
+      <label class="cust-label">Industry</label>
+      <input class="cust-input" id="industry" type="text" placeholder="Financial Services">
+    </div>
+    <div class="cust-field">
+      <label class="cust-label">Rep Name</label>
+      <input class="cust-input" id="repName" type="text" placeholder="Your name">
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT: QUESTIONS -->
+    <div class="questions-left">
+
+      <div class="category-tabs" id="categoryTabs"></div>
+      <div id="questionsContainer"></div>
+
+    </div>
+
+    <!-- RIGHT: SCORE -->
+    <div class="score-panel">
+      <div class="score-label">Prospect Score</div>
+
+      <div class="score-display">
+        <div class="score-number" id="scoreNumber">—</div>
+      </div>
+
+      <div class="score-bar-wrap">
+        <div class="score-bar" id="scoreBar"></div>
+      </div>
+
+      <div class="verdict low" id="verdict">Awaiting Responses</div>
+
+      <div class="score-breakdown" id="scoreBreakdown"></div>
+
+      <div class="action-buttons">
+        <button class="btn btn-primary" onclick="showSummary()">Generate Summary</button>
+        <button class="btn btn-ghost" onclick="resetAll()">Reset Session</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="modal-overlay" id="videoOverlay">
+  <div class="modal" style="max-width:780px; padding: 28px;">
+    <button class="modal-close" onclick="closeVideo()">✕</button>
+    <div class="modal-title" style="margin-bottom:6px;">AI Defense Overview</div>
+    <div class="modal-subtitle" style="margin-bottom:20px;">Cisco AI Defense · Product Overview</div>
+    <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:10px; background:#000;">
+      <iframe id="videoFrame"
+        src=""
+        data-src="//players.brightcove.net/1384193102001/NJgI8K0ie_default/index.html?videoId=6388902239112"
+        allowfullscreen
+        frameborder="0"
+        style="position:absolute; top:0; left:0; width:100%; height:100%; border-radius:10px;">
+      </iframe>
+    </div>
+  </div>
+</div>
+
+<!-- SUMMARY MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeSummary()">✕</button>
+    <div class="modal-title" id="modalTitle">Session Summary</div>
+    <div class="modal-subtitle" id="modalSubtitle"></div>
+
+    <div class="modal-score-big">
+      <div class="number" id="modalScore">—</div>
+      <div class="label">Likelihood to Close</div>
+    </div>
+
+    <div class="summary-cats" id="summaryCats"></div>
+
+    <div class="next-steps">
+      <div class="next-steps-title">RECOMMENDED NEXT STEPS</div>
+      <ul id="nextStepsList"></ul>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" style="flex:1" onclick="copyReport()">Copy Report</button>
+      <button class="btn btn-ghost" onclick="closeSummary()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA: Categories & Questions
+// ═══════════════════════════════════════════════════════
+
+const categories = [
+  {
+    id: 'pain',
+    name: 'AI Risk Awareness',
+    icon: '⚠️',
+    weight: 0.25,
+    questions: [
+      {
+        id: 'q1',
+        text: 'Is the organization currently deploying or evaluating AI tools (LLMs, copilots, agents) in production workflows?',
+        hint: 'Listen for: Microsoft Copilot, ChatGPT Enterprise, GitHub Copilot, custom LLM deployments.',
+        options: [
+          { label: 'No AI in use, no plans', score: 0 },
+          { label: 'Evaluating in sandbox only', score: 1 },
+          { label: 'Deployed in limited teams', score: 2 },
+          { label: 'Broad production deployment', score: 3 },
+        ]
+      },
+      {
+        id: 'q2',
+        text: 'Has the organization experienced or identified concrete AI-related risks? (data leakage, prompt injection, model abuse, shadow AI)',
+        hint: 'Key signal: they can name a specific incident or near-miss — very strong buying trigger.',
+        options: [
+          { label: 'No awareness of any risks', score: 0 },
+          { label: 'General concern, no incidents', score: 1 },
+          { label: 'Identified risks, no incidents', score: 2 },
+          { label: 'Had actual incident or breach', score: 3 },
+        ]
+      },
+      {
+        id: 'q3',
+        text: 'Is there board-level or C-suite visibility into AI governance and risk?',
+        hint: 'Executive sponsorship dramatically accelerates deals.',
+        options: [
+          { label: 'Not on leadership radar', score: 0 },
+          { label: 'IT/Security aware only', score: 1 },
+          { label: 'CISO / CTO engaged', score: 2 },
+          { label: 'Board-level mandate in place', score: 3 },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fit',
+    name: 'Technical Fit',
+    icon: '⚙️',
+    weight: 0.25,
+    questions: [
+      {
+        id: 'q4',
+        text: 'What is their primary AI threat vector concern?',
+        hint: 'AI Defense covers: data exfiltration, prompt injection, jailbreaks, model poisoning, agent misuse.',
+        options: [
+          { label: 'Not clear on threats yet', score: 0 },
+          { label: 'Broad / undifferentiated concern', score: 1 },
+          { label: 'One specific threat identified', score: 2 },
+          { label: 'Multiple threats, mapped to assets', score: 3 },
+        ]
+      },
+      {
+        id: 'q5',
+        text: 'Do they have an existing AI/ML stack or security tooling that would integrate with a defense layer?',
+        hint: 'Ask about SIEM, SOAR, API gateways, identity providers. Integration = stickiness.',
+        options: [
+          { label: 'Minimal / no existing tooling', score: 0 },
+          { label: 'Basic tools, not AI-specific', score: 1 },
+          { label: 'AI-aware security stack', score: 2 },
+          { label: 'Mature, integration-ready stack', score: 3 },
+        ]
+      },
+      {
+        id: 'q6',
+        text: 'What is the scale of AI usage? (number of users, API calls/month, models in use)',
+        hint: 'More scale = more risk surface = larger deal potential.',
+        options: [
+          { label: '<50 users, experimental', score: 0 },
+          { label: '50–500 users / limited APIs', score: 1 },
+          { label: '500–5K users / multiple models', score: 2 },
+          { label: '>5K users / enterprise-wide', score: 3 },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'compliance',
+    name: 'Compliance & Regulation',
+    icon: '📋',
+    weight: 0.20,
+    questions: [
+      {
+        id: 'q7',
+        text: 'Is the organization subject to AI-specific or data regulations? (EU AI Act, SOC 2, HIPAA, GDPR, FedRAMP, NIST AI RMF)',
+        hint: 'Regulated industries are strong buyers: finance, healthcare, government, critical infrastructure.',
+        options: [
+          { label: 'No regulatory pressure', score: 0 },
+          { label: 'General data privacy (GDPR/CCPA)', score: 1 },
+          { label: 'Industry-specific (HIPAA/SOX)', score: 2 },
+          { label: 'EU AI Act / FedRAMP / multiple', score: 3 },
+        ]
+      },
+      {
+        id: 'q8',
+        text: 'Do they have a formal AI policy or governance framework in place or under development?',
+        hint: 'A gap here is an opportunity to lead with policy-as-a-feature.',
+        options: [
+          { label: 'No policy, no plans', score: 0 },
+          { label: 'Informal guidelines only', score: 1 },
+          { label: 'Policy in draft / development', score: 2 },
+          { label: 'Formal AI governance program', score: 3 },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'budget',
+    name: 'Budget & Authority',
+    icon: '💰',
+    weight: 0.20,
+    questions: [
+      {
+        id: 'q9',
+        text: 'Is there dedicated budget for AI security or is it carved from existing cybersecurity budget?',
+        hint: 'Dedicated AI security budget = greenfield. Shared cybersecurity budget = competing priorities.',
+        options: [
+          { label: 'No budget allocated', score: 0 },
+          { label: 'Will compete from cyber budget', score: 1 },
+          { label: 'Carve-out under discussion', score: 2 },
+          { label: 'Dedicated AI security budget', score: 3 },
+        ]
+      },
+      {
+        id: 'q10',
+        text: 'Who is the economic buyer and how many approvals are needed?',
+        hint: 'Fewer approvals = faster close. CISO as buyer is ideal.',
+        options: [
+          { label: 'Unknown / no access to buyer', score: 0 },
+          { label: '3+ layers of approval needed', score: 1 },
+          { label: 'Access to buyer, 2 approvals', score: 2 },
+          { label: 'CISO / direct buyer engaged', score: 3 },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'timing',
+    name: 'Timeline & Urgency',
+    icon: '⏱️',
+    weight: 0.10,
+    questions: [
+      {
+        id: 'q11',
+        text: 'What is driving their timeline? Is there a triggering event?',
+        hint: 'Best triggers: incident, audit finding, new regulation, competitor breach, leadership mandate.',
+        options: [
+          { label: 'No urgency / exploratory', score: 0 },
+          { label: 'Budget cycle timing only', score: 1 },
+          { label: 'Known project milestone', score: 2 },
+          { label: 'Urgent event / mandate', score: 3 },
+        ]
+      },
+      {
+        id: 'q12',
+        text: 'What is the expected decision timeline?',
+        hint: 'Align your resources accordingly. Shorter timelines require more executive engagement.',
+        options: [
+          { label: '>12 months / undefined', score: 0 },
+          { label: '6–12 months', score: 1 },
+          { label: '3–6 months', score: 2 },
+          { label: '<3 months / active RFP', score: 3 },
+        ]
+      },
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const answers = {};
+const notes = {};
+let activeCategory = categories[0].id;
+
+// ═══════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════
+
+function init() {
+  document.getElementById('sessionDate').textContent =
+    new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+
+  renderCategoryTabs();
+  renderQuestions();
+  renderScore();
+}
+
+function renderCategoryTabs() {
+  const container = document.getElementById('categoryTabs');
+  container.innerHTML = '';
+  categories.forEach(cat => {
+    const btn = document.createElement('button');
+    const answeredCount = cat.questions.filter(q => answers[q.id] !== undefined).length;
+    btn.className = `cat-tab${cat.id === activeCategory ? ' active' : ''}${answeredCount > 0 ? ' answered' : ''}`;
+    btn.innerHTML = `<span class="cat-dot"></span>${cat.icon} ${cat.name} (${answeredCount}/${cat.questions.length})`;
+    btn.onclick = () => { activeCategory = cat.id; renderCategoryTabs(); renderQuestions(); };
+    container.appendChild(btn);
+  });
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+
+  const cat = categories.find(c => c.id === activeCategory);
+  if (!cat) return;
+
+  const header = document.createElement('div');
+  header.className = 'section-header';
+  header.innerHTML = `
+    <span class="section-tag">${Math.round(cat.weight * 100)}% weight</span>
+    <span class="section-title">${cat.icon} ${cat.name}</span>
+  `;
+  container.appendChild(header);
+
+  cat.questions.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = `question-card${answers[q.id] !== undefined ? ' answered' : ''}`;
+    card.id = `card-${q.id}`;
+    card.style.animationDelay = `${idx * 0.06}s`;
+
+    const selectedScore = answers[q.id];
+    const optionsHTML = q.options.map((opt, i) => {
+      const scoreClass = ['s1','s2','s3','s4'][i];
+      const isSelected = selectedScore === i;
+      return `
+        <button class="option-btn${isSelected ? ' selected' : ''}" onclick="selectAnswer('${q.id}', ${i})">
+          <span class="opt-score ${scoreClass}">${i === 0 ? '✗' : i === 3 ? '✓✓' : i === 2 ? '✓' : '~'}</span>
+          <span>${opt.label}</span>
+        </button>
+      `;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-number">Q${idx + 1}</span>
+        <span class="q-text">${q.text}</span>
+        <span class="q-weight">×${cat.weight}</span>
+      </div>
+      ${q.hint ? `<div class="q-hint">💡 ${q.hint}</div>` : ''}
+      <div class="options-grid">${optionsHTML}</div>
+      <div class="notes-wrap">
+        <textarea class="notes-input" placeholder="Rep notes…" id="notes-${q.id}">${notes[q.id] || ''}</textarea>
+      </div>
+    `;
+    container.appendChild(card);
+
+    card.querySelector(`#notes-${q.id}`).addEventListener('input', e => {
+      notes[q.id] = e.target.value;
+    });
+  });
+}
+
+function selectAnswer(qid, optionIndex) {
+  answers[qid] = optionIndex;
+  renderCategoryTabs();
+  renderQuestions();
+  renderScore();
+
+  // pulse the score panel
+  document.getElementById('scoreBar').classList.add('highlight-pulse');
+  setTimeout(() => document.getElementById('scoreBar').classList.remove('highlight-pulse'), 500);
+}
+
+// ═══════════════════════════════════════════════════════
+// SCORING
+// ═══════════════════════════════════════════════════════
+
+function computeScore() {
+  let totalWeighted = 0;
+  let totalWeight = 0;
+  const catScores = {};
+
+  categories.forEach(cat => {
+    let catMax = cat.questions.length * 3;
+    let catEarned = 0;
+    let answered = 0;
+
+    cat.questions.forEach(q => {
+      if (answers[q.id] !== undefined) {
+        catEarned += answers[q.id];
+        answered++;
+      }
+    });
+
+    const catPct = answered > 0 ? (catEarned / catMax) : null;
+    catScores[cat.id] = { pct: catPct, answered, total: cat.questions.length, earned: catEarned, max: catMax };
+
+    if (answered > 0) {
+      totalWeighted += (catEarned / catMax) * cat.weight * answered / cat.questions.length;
+      totalWeight += cat.weight * answered / cat.questions.length;
+    }
+  });
+
+  const overallPct = totalWeight > 0 ? Math.round((totalWeighted / totalWeight) * 100) : null;
+  const totalAnswered = Object.keys(answers).length;
+  const totalQuestions = categories.reduce((s, c) => s + c.questions.length, 0);
+
+  return { overallPct, catScores, totalAnswered, totalQuestions };
+}
+
+function renderScore() {
+  const { overallPct, catScores, totalAnswered, totalQuestions } = computeScore();
+
+  const numEl = document.getElementById('scoreNumber');
+  const barEl = document.getElementById('scoreBar');
+  const verdictEl = document.getElementById('verdict');
+
+  if (overallPct === null) {
+    numEl.textContent = '—';
+    barEl.style.width = '0%';
+    verdictEl.textContent = 'Awaiting Responses';
+    verdictEl.className = 'verdict low';
+  } else {
+    numEl.textContent = overallPct + '%';
+    barEl.style.width = overallPct + '%';
+
+    if (overallPct >= 70) {
+      barEl.style.background = 'var(--score-high)';
+      numEl.style.color = 'var(--score-high)';
+      verdictEl.textContent = '🟢 Strong Prospect';
+      verdictEl.className = 'verdict high';
+    } else if (overallPct >= 40) {
+      barEl.style.background = 'var(--score-mid)';
+      numEl.style.color = 'var(--score-mid)';
+      verdictEl.textContent = '🟡 Nurture / Develop';
+      verdictEl.className = 'verdict mid';
+    } else {
+      barEl.style.background = 'var(--score-low)';
+      numEl.style.color = 'var(--score-low)';
+      verdictEl.textContent = '🔴 Low Priority';
+      verdictEl.className = 'verdict low';
+    }
+  }
+
+  // Progress
+  document.getElementById('progressFill').style.width = `${(totalAnswered / totalQuestions) * 100}%`;
+
+  // Breakdown
+  const breakdownEl = document.getElementById('scoreBreakdown');
+  breakdownEl.innerHTML = '';
+  categories.forEach(cat => {
+    const cs = catScores[cat.id];
+    const pct = cs.pct !== null ? Math.round(cs.pct * 100) : null;
+    const row = document.createElement('div');
+    row.className = 'breakdown-item';
+    row.innerHTML = `
+      <span class="breakdown-label" style="font-size:10px;width:90px">${cat.icon} ${cat.name.split(' ').slice(0,2).join(' ')}</span>
+      <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${pct !== null ? pct : 0}%"></div></div>
+      <span class="breakdown-score" style="color:${pct === null ? 'var(--muted)' : pct >= 70 ? 'var(--good)' : pct >= 40 ? '#FF8C00' : 'var(--score-low)'}">${pct !== null ? pct + '%' : '--'}</span>
+    `;
+    breakdownEl.appendChild(row);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// MODAL / SUMMARY
+// ═══════════════════════════════════════════════════════
+
+function showSummary() {
+  const { overallPct, catScores, totalAnswered, totalQuestions } = computeScore();
+  const company = document.getElementById('companyName').value || 'Unknown Company';
+  const contact = document.getElementById('contactName').value || 'Unknown Contact';
+
+  document.getElementById('modalTitle').textContent = `${company} — Qualification Report`;
+  document.getElementById('modalSubtitle').textContent = `${contact} · ${totalAnswered}/${totalQuestions} questions answered · ${new Date().toLocaleDateString()}`;
+
+  const score = overallPct !== null ? overallPct : 0;
+  const scoreEl = document.getElementById('modalScore');
+  scoreEl.textContent = overallPct !== null ? overallPct + '%' : 'N/A';
+  scoreEl.style.color = score >= 70 ? 'var(--good)' : score >= 40 ? '#FF8C00' : '#FF3B5C';
+
+  const summaryCats = document.getElementById('summaryCats');
+  summaryCats.innerHTML = '';
+  categories.forEach(cat => {
+    const cs = catScores[cat.id];
+    const pct = cs.pct !== null ? Math.round(cs.pct * 100) : 0;
+    summaryCats.innerHTML += `
+      <div class="summary-cat-row">
+        <div class="summary-cat-name">${cat.icon} ${cat.name}</div>
+        <div class="summary-cat-bar-wrap"><div class="summary-cat-bar" style="width:${pct}%"></div></div>
+        <div class="summary-cat-val">${pct}%</div>
+      </div>
+    `;
+  });
+
+  // Next steps
+  const steps = getNextSteps(score, catScores);
+  document.getElementById('nextStepsList').innerHTML = steps.map(s => `<li>${s}</li>`).join('');
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function getNextSteps(score, catScores) {
+  const steps = [];
+  if (score >= 70) {
+    steps.push('Advance to technical deep-dive and demo — schedule within 1 week.');
+    steps.push('Engage CISO / economic buyer directly with ROI and risk quantification.');
+    steps.push('Send AI Defense data sheet + customer case study in target industry.');
+    steps.push('Initiate Proof of Concept scoping conversation.');
+  } else if (score >= 40) {
+    const lowCats = Object.entries(catScores)
+      .filter(([, cs]) => cs.pct !== null && cs.pct < 0.5)
+      .map(([id]) => categories.find(c => c.id === id)?.name);
+
+    steps.push(`Focus on developing gaps in: ${lowCats.length ? lowCats.join(', ') : 'budget & urgency'}.`);
+    steps.push('Share AI threat landscape briefing to build executive awareness and urgency.');
+    steps.push('Connect them with an industry peer reference customer.');
+    steps.push('Schedule 30-day nurture check-in and revisit after next board/budget cycle.');
+  } else {
+    steps.push('Tag as long-term nurture — add to AI security awareness drip campaign.');
+    steps.push('Revisit when AI deployment footprint grows or after triggering event.');
+    steps.push('Leave leave-behind: AI Defense one-pager and risk assessment template.');
+    steps.push('Set a 90-day follow-up reminder in CRM.');
+  }
+  return steps;
+}
+
+function closeSummary() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function copyReport() {
+  const company = document.getElementById('companyName').value || 'Unknown';
+  const contact = document.getElementById('contactName').value || 'Unknown';
+  const rep = document.getElementById('repName').value || 'Unknown';
+  const industry = document.getElementById('industry').value || 'Unknown';
+  const { overallPct, catScores } = computeScore();
+
+  let report = `AI DEFENSE PROSPECT QUALIFICATION REPORT\n`;
+  report += `${'═'.repeat(50)}\n`;
+  report += `Date: ${new Date().toLocaleDateString()}\n`;
+  report += `Company: ${company} | Industry: ${industry}\n`;
+  report += `Contact: ${contact} | Rep: ${rep}\n\n`;
+  report += `OVERALL SCORE: ${overallPct !== null ? overallPct + '%' : 'N/A'}\n`;
+  report += `Verdict: ${overallPct >= 70 ? 'STRONG PROSPECT' : overallPct >= 40 ? 'NURTURE / DEVELOP' : 'LOW PRIORITY'}\n\n`;
+  report += `CATEGORY BREAKDOWN:\n`;
+
+  categories.forEach(cat => {
+    const cs = catScores[cat.id];
+    const pct = cs.pct !== null ? Math.round(cs.pct * 100) + '%' : 'N/A';
+    report += `  ${cat.name}: ${pct}\n`;
+  });
+
+  report += `\nNOTES:\n`;
+  categories.forEach(cat => {
+    cat.questions.forEach(q => {
+      if (notes[q.id]) {
+        report += `  • ${q.text.slice(0,60)}…: ${notes[q.id]}\n`;
+      }
+    });
+  });
+
+  navigator.clipboard.writeText(report).then(() => {
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Report', 2000);
+  });
+}
+
+function resetAll() {
+  if (!confirm('Reset all answers for this session?')) return;
+  Object.keys(answers).forEach(k => delete answers[k]);
+  Object.keys(notes).forEach(k => delete notes[k]);
+  document.getElementById('companyName').value = '';
+  document.getElementById('contactName').value = '';
+  document.getElementById('industry').value = '';
+  document.getElementById('repName').value = '';
+  renderCategoryTabs();
+  renderQuestions();
+  renderScore();
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeSummary();
+});
+
+function openVideo() {
+  const frame = document.getElementById('videoFrame');
+  frame.src = frame.dataset.src;
+  document.getElementById('videoOverlay').classList.add('open');
+}
+
+function closeVideo() {
+  document.getElementById('videoOverlay').classList.remove('open');
+  // pause video by clearing src
+  const frame = document.getElementById('videoFrame');
+  frame.src = '';
+}
+
+document.getElementById('videoOverlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeVideo();
+});
+
+init();
+</script>
+</body>
+</html>
